@@ -41,6 +41,7 @@ bool eventActivated = true;
 constexpr unsigned long GRADIENT_INTERVAL = 150;
 unsigned long lastGradientUpdate = 0;
 uint8_t gradientStep = 0;
+constexpr uint8_t GRADIENT_PHASES = 4;
 /***** Multicolor Animation Setup *****/
 constexpr unsigned long TWINKLE_INTERVAL = 100;
 constexpr unsigned long CHASE_INTERVAL = 150;
@@ -120,8 +121,6 @@ void toggleAnimation() {
 
 ```cpp
 void setColorGradient(uint32_t color, int step) {
-  constexpr uint8_t GRADIENT_PHASES = 4;
-
   const uint32_t white = Felix8A::Color::rgb(150, 150, 150);
 
   for (int i = 0; i < NUM_PIXELS; ++i) {
@@ -158,7 +157,7 @@ void colorGradientChase(uint32_t color) {
 
   setColorGradient(color, gradientStep);
 
-  gradientStep = Felix8A::wrap(gradientStep + 1, 0, 4);
+  gradientStep = Felix8A::wrap(gradientStep + 1, 0, static_cast<int>(GRADIENT_PHASES));
 }
 
 void firefly(uint32_t color) {
