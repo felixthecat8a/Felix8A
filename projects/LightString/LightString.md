@@ -44,6 +44,7 @@ uint8_t gradientStep = 0;
 constexpr uint8_t GRADIENT_PHASES = 4;
 /***** Multicolor Animation Setup *****/
 constexpr unsigned long TWINKLE_INTERVAL = 100;
+unsigned long lastTwinkleUpdate = 0;
 constexpr unsigned long CHASE_INTERVAL = 150;
 unsigned long lastChaseUpdate = 0;
 uint8_t chaseStep = 0;
@@ -119,6 +120,8 @@ void toggleAnimation() {
 
 ### Solid Color Setting, Animated Firefly, Gradient & Gradient Chase Functions
 
+Use if/else or switch/case to set color-white pattern.
+
 ```cpp
 void setColorGradient(uint32_t color, int step) {
   const uint32_t white = Felix8A::Color::rgb(150, 150, 150);
@@ -145,6 +148,24 @@ void setColorGradient(uint32_t color, int step) {
       case 2: pixelColor = Felix8A::Color::blend(color, white, 204); break;
       default: pixelColor = Felix8A::Color::blend(color, white, 51); break;
     }
+    // lightString->setPixelColor(i, pixelColor);
+    lightString[i] = toCRGB(pixelColor);
+  }
+  // lightString->show();
+  FastLED.show();
+}
+```
+
+Or, use an array of blend values.
+
+```cpp
+void setColorGradient(uint32_t color, int step) {
+  const uint32_t white = Felix8A::Color::rgb(150, 150, 150);
+  constexpr uint8_t BLEND_VALUES[] = {0, 51, 204, 51};
+
+  for (int i = 0; i < NUM_PIXELS; ++i) {
+    const uint8_t phase = Felix8A::wrap(i + step, 0, static_cast<int>(GRADIENT_PHASES));
+    const uint32_t pixelColor = Felix8A::Color::blend(color, white, BLEND_VALUES[phase]);
     // lightString->setPixelColor(i, pixelColor);
     lightString[i] = toCRGB(pixelColor);
   }
@@ -186,15 +207,15 @@ void firefly(uint32_t color) {
   FastLED.show();
 }
 
-void solidColor(uint32_t color, bool animated, bool chase, bool wasUpdated) {
-  if (animated) {
-    if (chase) {
+void solidColor(uint32_t color, bool wasUpdated) {
+  if (isAnimated) {
+    if (chaseActive) {
       colorGradientChase(color);
     } else {
       firefly(color);
     }
   } else if (wasUpdated) {
-    if (chase) {
+    if (chaseActive) {
       setColorGradient(color, 0);
     } else {
       // lightString->fill(color);
@@ -210,7 +231,7 @@ void solidColor(uint32_t color, bool animated, bool chase, bool wasUpdated) {
 ```cpp
 void multicolorTwinkle(const Felix8A::Palette& palette) {
 
-  if (!Time8A::every(TWINKLE_INTERVAL, lastGradientUpdate)) { return; }
+  if (!Time8A::every(TWINKLE_INTERVAL, lastTwinkleUpdate)) { return; }
 
   for (int i = 0; i < NUM_PIXELS; ++i) {
     // uint32_t color = lightString->getPixelColor(i);
@@ -247,9 +268,9 @@ void multiColorChase(const Felix8A::Palette& palette) {
   chaseStep = Felix8A::wrap(chaseStep + 1, 0, static_cast<int>(palette.size()));
 }
 
-void multiColor(const Felix8A::Palette& palette, bool animated, bool chase, bool wasUpdated) {
-  if (animated) {
-    if (chase) {
+void multiColor(const Felix8A::Palette& palette, bool wasUpdated) {
+  if (isAnimated) {
+    if (chaseActive) {
       multiColorChase(palette);
     } else {
       multicolorTwinkle(palette);
@@ -277,14 +298,14 @@ void lightsOff(bool wasUpdated) {
 ```cpp
 void updateMode(bool wasUpdated) {
   switch (currentMode) {
-    case 0: solidColor(colorPalette[currentColor], isAnimated, chaseActive, wasUpdated); break;
-    case 1: multiColor(colorPalette, isAnimated, chaseActive, wasUpdated); break;
-    case 2: multiColor(Felix8A::ChristmasLights, isAnimated, chaseActive, wasUpdated); break;
-    case 3: multiColor(Felix8A::Sunset, isAnimated, chaseActive, wasUpdated); break;
-    case 4: multiColor(Felix8A::Forest, isAnimated, chaseActive, wasUpdated); break;
-    case 5: multiColor(Felix8A::Ocean, isAnimated, chaseActive, wasUpdated); break;
-    case 6: multiColor(Felix8A::Blush, isAnimated, chaseActive, wasUpdated); break;
-    case 7: multiColor(customPalette, isAnimated, chaseActive, wasUpdated); break;
+    case 0: solidColor(colorPalette[currentColor], wasUpdated); break;
+    case 1: multiColor(colorPalette, wasUpdated); break;
+    case 2: multiColor(Felix8A::ChristmasLights, wasUpdated); break;
+    case 3: multiColor(Felix8A::Sunset, wasUpdated); break;
+    case 4: multiColor(Felix8A::Forest, wasUpdated); break;
+    case 5: multiColor(Felix8A::Ocean, wasUpdated); break;
+    case 6: multiColor(Felix8A::Blush, wasUpdated); break;
+    case 7: multiColor(customPalette, wasUpdated); break;
     default: lightsOff(wasUpdated); break;
   }
 }
