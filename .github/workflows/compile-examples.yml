@@ -6,13 +6,13 @@ on:
       - ".github/workflows/compile-examples.yml"
       - "examples/**"
       - "src/**"
-      - "!projects/**"
+
   pull_request:
     paths:
       - ".github/workflows/compile-examples.yml"
       - "examples/**"
       - "src/**"
-      - "!projects/**"
+
   workflow_dispatch:
   repository_dispatch:
 
