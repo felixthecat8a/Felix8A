@@ -12,11 +12,13 @@ namespace Felix8A {
     virtual ~DigitalInput() = default;
 
     virtual void begin(bool usePullup = true) {
-      if (_activeLow && usePullup) {
-        pinMode(_pin, INPUT_PULLUP);
-      } else {
-        pinMode(_pin, INPUT);
-      }
+      // if (_activeLow && usePullup) {
+      //   pinMode(_pin, INPUT_PULLUP);
+      // } else {
+      //   pinMode(_pin, INPUT);
+      // }
+
+      pinMode(_pin, (_activeLow && usePullup) ? INPUT_PULLUP : INPUT);
 
       update();
     }
@@ -30,10 +32,12 @@ namespace Felix8A {
 
     bool state() const { return _state; }
 
-    void setActiveLow(bool v) {
-      _activeLow = v;
+    void setActiveLow(bool activeLow) {
+      _activeLow = activeLow;
       update();
     }
+
+    bool isActiveLow() const { return _activeLow; }
 
   protected:
     bool readRaw() const { return digitalRead(_pin); }

@@ -23,7 +23,7 @@ namespace Felix8A {
     explicit Button(uint8_t pin, bool activeLow = true, uint16_t debounceTime = 50);
 
     /* Lifecycle */
-    void begin();
+    void begin(bool usePullup = true);
     void update();
 
     /* Queries */

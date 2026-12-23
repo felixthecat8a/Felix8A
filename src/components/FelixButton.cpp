@@ -5,8 +5,8 @@ namespace Felix8A {
   Button::Button(uint8_t pin, bool activeLow, uint16_t debounceTime)
       : _input(pin, activeLow), _debounceTime(debounceTime) {}
 
-  void Button::begin() {
-    _input.begin(true);
+  void Button::begin(bool usePullup) {
+    _input.begin(usePullup);
 
     _stableState = _input.read();
     _lastReading = _stableState;
