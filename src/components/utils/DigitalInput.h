@@ -23,25 +23,23 @@ namespace Felix8A {
       update();
     }
 
+    virtual void update() { _state = read(); }
+
     bool read() const {
       bool raw = digitalRead(_pin);
       return _activeLow ? !raw : raw;
     }
 
-    virtual void update() { _state = read(); }
-
     bool state() const { return _state; }
+
+    bool isActiveLow() const { return _activeLow; }
 
     void setActiveLow(bool activeLow) {
       _activeLow = activeLow;
       update();
     }
 
-    bool isActiveLow() const { return _activeLow; }
-
   protected:
-    bool readRaw() const { return digitalRead(_pin); }
-
     uint8_t _pin;
     bool    _activeLow;
     bool    _state = false;
