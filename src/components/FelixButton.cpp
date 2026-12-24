@@ -8,7 +8,8 @@ namespace Felix8A {
   void Button::begin(bool usePullup) {
     _input.begin(usePullup);
 
-    _stableState = _input.read();
+    // _stableState = _input.read();
+    _stableState = _input.state();
     _lastReading = _stableState;
 
     _state = State::Idle;
@@ -49,8 +50,9 @@ namespace Felix8A {
       _pressedTime = now;
       _holdFired   = false;
 
-      if (_state == State::WaitingMulti && (now - _lastReleaseTime) <= _multiClickTime) {
-        _clickCount++;
+      if (_state == State::WaitingMulti && (uint32_t)(now - _lastReleaseTime) <= _multiClickTime) {
+        // _clickCount++;
+        if (_clickCount < 4) { _clickCount++; }
       } else {
         _clickCount = 1;
       }
