@@ -30,12 +30,8 @@ namespace Felix8A {
     bool isDown() const { return _stableState; }
     bool isHeld() const { return _state == State::Held; }
 
-    /* Event Polling */
-    Event poll() {
-      Event e = _event;
-      _event  = Event::None;
-      return e;
-    }
+    /* Event Polling: Returns the pending event and clears it. */
+    Event poll();
 
     /* Event Methods */
     bool wasPressed() { return consume(Event::Press); }
@@ -49,44 +45,43 @@ namespace Felix8A {
     /* Configuration */
     void     setHoldTime(uint16_t ms) { _holdTime = ms; }
     uint16_t holdTime() const { return _holdTime; }
+
     void     setMultiClickTime(uint16_t ms) { _multiClickTime = ms; }
     uint16_t multiClickTime() const { return _multiClickTime; }
+
     void     setDebounceTime(uint16_t ms) { _debounceTime = ms; }
     uint16_t debounceTime() const { return _debounceTime; }
 
   private:
     enum class State : uint8_t { Idle, Pressed, Held, WaitingMulti };
 
-    /* Consume Event */
-    bool consume(Event e) {
-      if (_event == e) {
-        _event = Event::None;
-        return true;
-      }
-      return false;
-    }
+    bool consume(Event event);
 
-    /* State machine */
+    /* State Machine Handlers */
     void handleStableChange(uint32_t now);
     void handleHold(uint32_t now);
     void handleClickTimeout(uint32_t now);
 
     void resetClicks() { _clickCount = 0; }
 
-    /* Data */
+    /* Input */
     DigitalInput _input;
 
+    /* Timing Configuration */
     uint16_t _debounceTime;
     uint16_t _holdTime       = 1000;
     uint16_t _multiClickTime = 300;
 
+    /* State */
     State _state = State::Idle;
     Event _event = Event::None;
 
+    /* Timestamps */
     uint32_t _lastDebounceTime = 0;
     uint32_t _pressedTime      = 0;
     uint32_t _lastReleaseTime  = 0;
 
+    /* Input Tracking */
     bool _stableState = false;
     bool _lastReading = false;
     bool _holdFired   = false;
@@ -112,7 +107,7 @@ namespace Felix8A {
     explicit LimitSwitch(uint8_t pin, LimitSwitchContactType type = LimitSwitchContactType::NO)
         : DigitalInput(pin, true), _type(type) {}
 
-    bool triggered() const { return _type == LimitSwitchContactType::NO ? state() : !state(); }
+    bool triggered() const { return (_type == LimitSwitchContactType::NO) ? state() : !state(); }
 
     LimitSwitchContactType contactType() const { return _type; }
 
