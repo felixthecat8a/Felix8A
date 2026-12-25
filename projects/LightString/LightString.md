@@ -37,11 +37,11 @@ uint8_t currentColor = 0;
 bool chaseActive = false;
 bool isAnimated = false;
 bool eventActivated = true;
-/***** Gradient Animation Setup *****/
-constexpr unsigned long GRADIENT_INTERVAL = 150;
-unsigned long lastGradientUpdate = 0;
-uint8_t gradientStep = 0;
-constexpr uint8_t GRADIENT_PHASES = 4;
+/***** Candy Cane Animation Setup *****/
+constexpr unsigned long CANDYCANE_INTERVAL = 150;
+unsigned long lastCandyCaneChaseUpdate = 0;
+uint8_t candycaneStep = 0;
+constexpr uint8_t CANDYCANE_PHASES = 4;
 /***** Multicolor Animation Setup *****/
 constexpr unsigned long TWINKLE_INTERVAL = 100;
 unsigned long lastTwinkleUpdate = 0;
@@ -118,17 +118,17 @@ void toggleAnimation() {
 
 ## Light Color Setting Functions
 
-### Solid Color Setting, Animated Firefly, Gradient & Gradient Chase Functions
+### Solid Color Setting, Animated Firefly, Candy Cane & Candy Cane Chase Functions
 
 Use if/else or switch/case to set color-white pattern.
 
 ```cpp
-void setColorGradient(uint32_t color, int step) {
+void candycaneColor(uint32_t color, int step) {
   const uint32_t white = Felix8A::Color::rgb(150, 150, 150);
 
   for (int i = 0; i < NUM_PIXELS; ++i) {
-    // uint8_t phase = (i + step) % GRADIENT_PHASES;
-    const uint8_t phase = Felix8A::wrap(i + step, 0, static_cast<int>(GRADIENT_PHASES));
+    // uint8_t phase = (i + step) % CANDYCANE_PHASES;
+    const uint8_t phase = Felix8A::wrap(i + step, 0, static_cast<int>(CANDYCANE_PHASES));
 
     uint32_t pixelColor;
 
@@ -159,12 +159,12 @@ void setColorGradient(uint32_t color, int step) {
 Or, use an array of blend values.
 
 ```cpp
-void setColorGradient(uint32_t color, int step) {
+void candycaneColor(uint32_t color, int step) {
   const uint32_t white = Felix8A::Color::rgb(150, 150, 150);
   constexpr uint8_t BLEND_VALUES[] = {0, 51, 204, 51};
 
   for (int i = 0; i < NUM_PIXELS; ++i) {
-    const uint8_t phase = Felix8A::wrap(i + step, 0, static_cast<int>(GRADIENT_PHASES));
+    const uint8_t phase = Felix8A::wrap(i + step, 0, static_cast<int>(CANDYCANE_PHASES));
     const uint32_t pixelColor = Felix8A::Color::blend(color, white, BLEND_VALUES[phase]);
     // lightString->setPixelColor(i, pixelColor);
     lightString[i] = toCRGB(pixelColor);
@@ -173,12 +173,12 @@ void setColorGradient(uint32_t color, int step) {
   FastLED.show();
 }
 
-void colorGradientChase(uint32_t color) {
-  if (!Time8A::every(GRADIENT_INTERVAL, lastGradientUpdate)) { return; }
+void candycaneChase(uint32_t color) {
+  if (!Time8A::every(CANDYCANE_INTERVAL, lastCandyCaneChaseUpdate)) { return; }
 
-  setColorGradient(color, gradientStep);
+  candycaneColor(color, candycaneStep);
 
-  gradientStep = Felix8A::wrap(gradientStep + 1, 0, static_cast<int>(GRADIENT_PHASES));
+  candycaneStep = Felix8A::wrap(candycaneStep + 1, 0, static_cast<int>(CANDYCANE_PHASES));
 }
 
 void firefly(uint32_t color) {
@@ -210,13 +210,13 @@ void firefly(uint32_t color) {
 void solidColor(uint32_t color, bool wasUpdated) {
   if (isAnimated) {
     if (chaseActive) {
-      colorGradientChase(color);
+      candycaneChase(color);
     } else {
       firefly(color);
     }
   } else if (wasUpdated) {
     if (chaseActive) {
-      setColorGradient(color, 0);
+      candycaneColor(color, 0);
     } else {
       // lightString->fill(color);
       // lightString->show();
